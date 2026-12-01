@@ -1,8 +1,10 @@
+<% credential_status = t(missing.include?(credential) ? ".status.not_set" : ".status.set") %>
+<% domain_status = t(missing.include?(:domain_key) ? ".status.not_set" : ".status.set") %>
 <%= render FlatPack::Card::Component.new(background: :default) do |card| %>
   <% card.header do %>
     <%= render FlatPack::PageTitle::Component.new(
-      title: "ChatKit setup",
-      subtitle: "This page uses the official ChatKit web component. It does not open a chat until the provider can host one and the keys below are set.",
+      title: t(".title"),
+      subtitle: t(".subtitle"),
       variant: :h2,
       class: "mb-0 pb-0"
     ) %>
@@ -12,41 +14,51 @@
     <div class="space-y-6 text-sm leading-6" data-chatkit-setup>
       <section class="space-y-2">
         <% if missing.include?(:hosted_agent_unsupported) %>
-          <h3 class="font-medium">Hosted agent — not available</h3>
-          <p>
-            This provider has no hosted-agent model, so this page cannot open a chat with it.
-            Choose a provider that supports a hosted agent.
-          </p>
+          <h3 class="font-medium"><%= t(".hosted_agent_title") %></h3>
+          <p><%= t(".hosted_agent_body") %></p>
         <% else %>
-          <h3 class="font-medium"><%= credential_label %> — <%= missing.include?(credential) ? "not set" : "set" %></h3>
+          <h3 class="font-medium"><%= t(".credential_heading", label: credential_label, status: credential_status) %></h3>
           <% if credential == :provider_credential %>
-            <p>Set this provider's credential in Recording Studio AI. The key stays on the server.</p>
+            <p><%= t(".provider_credential_body") %></p>
           <% elsif credential == :openai_api_key %>
             <p>
-              Recording Studio AI sends model calls with <code>config.openai_api_key</code>.
-              Set the <code>OPENAI_API_KEY</code> environment variable, or store the key in Rails credentials at
-              <code>openai.api_key</code> and assign it in <code>config/initializers/recording_studio_ai.rb</code>:
+              <%= t(
+                ".openai_api_key_html",
+                config_key: tag.code("config.openai_api_key"),
+                env_key: tag.code("OPENAI_API_KEY"),
+                credentials_key: tag.code("openai.api_key"),
+                initializer: tag.code("config/initializers/recording_studio_ai.rb")
+              ) %>
             </p>
             <pre class="overflow-x-auto rounded-xl bg-(--surface-muted-background-color,#f4f4f5) p-3 text-xs">config.openai_api_key = Rails.application.credentials.dig(:openai, :api_key) || ENV.fetch("OPENAI_API_KEY", nil)</pre>
-            <p>The API key stays on the server. The browser never receives it, and this page does not use a client secret or Agent Builder.</p>
+            <p><%= t(".openai_api_key_note") %></p>
           <% else %>
             <p>
-              This chat uses the <%= credential_label %>.
-              Assign <code>config.<%= credential %></code> in <code>config/initializers/recording_studio_ai.rb</code>.
-              The key stays on the server.
+              <%= t(
+                ".generic_credential_html",
+                label: credential_label,
+                config_key: tag.code("config.#{credential}"),
+                initializer: tag.code("config/initializers/recording_studio_ai.rb")
+              ) %>
             </p>
           <% end %>
         <% end %>
       </section>
 
       <section class="space-y-2">
-        <h3 class="font-medium">ChatKit domain key — <%= missing.include?(:domain_key) ? "not set" : "set" %></h3>
+        <h3 class="font-medium"><%= t(".domain_key_heading", status: domain_status) %></h3>
         <p>
-          Register this site's origin in the
-          <%= link_to "OpenAI domain allowlist", "https://platform.openai.com/settings/organization/security/domain-allowlist", target: "_blank", rel: "noreferrer" %>.
-          The allowed origin is the exact origin in the browser address bar, including the scheme and port.
-          Put the domain key in the <code>CHATKIT_DOMAIN_KEY</code> environment variable and assign it in
-          <code>config/initializers/recording_studio_agents.rb</code>:
+          <%= t(
+            ".domain_key_html",
+            allowlist_link: link_to(
+              t(".domain_allowlist"),
+              "https://platform.openai.com/settings/organization/security/domain-allowlist",
+              target: "_blank",
+              rel: "noreferrer"
+            ),
+            env_key: tag.code("CHATKIT_DOMAIN_KEY"),
+            initializer: tag.code("config/initializers/recording_studio_agents.rb")
+          ) %>
         </p>
         <pre class="overflow-x-auto rounded-xl bg-(--surface-muted-background-color,#f4f4f5) p-3 text-xs">config.chatkit_domain_key = ENV.fetch("CHATKIT_DOMAIN_KEY", nil)</pre>
       </section>

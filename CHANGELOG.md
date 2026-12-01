@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-01
+
+### Changed
+- The ChatKit setup notice is translated. Copy lives in `config/locales/en.yml` and `config/locales/fr.yml` under `recording_studio_agents.chatkit.setup`, including the status words "set" and "not set". English is the default. French has the same keys. Config names, environment variables, and file paths are interpolated into the sentences, so a translation leaves them as written. The code samples in the notice stay in the template. The model preamble in `lib/recording_studio_agents/sessions/instructions_text.rb` is unchanged.
+
+### Upgrade notes
+- No migration and no host setting. English copy is unchanged. A host translates the notice by overriding `recording_studio_agents.chatkit.setup`.
+- [Compare v0.21.0...v0.22.0](https://github.com/bowerbird-app/RecordingStudio_agents/compare/v0.21.0...v0.22.0)
+
 ## [0.21.0] - 2026-11-23
 
 ### Changed

@@ -4,6 +4,23 @@ en:
       out_of_credits:
         message: "You're out of AI credits, so this message wasn't sent."
         action: "Add credits"
+    chatkit:
+      setup:
+        title: "ChatKit setup"
+        subtitle: "This page uses the official ChatKit web component. It does not open a chat until the provider can host one and the keys below are set."
+        hosted_agent_title: "Hosted agent — not available"
+        hosted_agent_body: "This provider has no hosted-agent model, so this page cannot open a chat with it. Choose a provider that supports a hosted agent."
+        status:
+          set: "set"
+          not_set: "not set"
+        credential_heading: "%{label} — %{status}"
+        provider_credential_body: "Set this provider's credential in Recording Studio AI. The key stays on the server."
+        openai_api_key_html: "Recording Studio AI sends model calls with %{config_key}. Set the %{env_key} environment variable, or store the key in Rails credentials at %{credentials_key} and assign it in %{initializer}:"
+        openai_api_key_note: "The API key stays on the server. The browser never receives it, and this page does not use a client secret or Agent Builder."
+        generic_credential_html: "This chat uses the %{label}. Assign %{config_key} in %{initializer}. The key stays on the server."
+        domain_key_heading: "ChatKit domain key — %{status}"
+        domain_allowlist: "OpenAI domain allowlist"
+        domain_key_html: "Register this site's origin in the %{allowlist_link}. The allowed origin is the exact origin in the browser address bar, including the scheme and port. Put the domain key in the %{env_key} environment variable and assign it in %{initializer}:"
     popups:
       show:
         document_title: "Chat"

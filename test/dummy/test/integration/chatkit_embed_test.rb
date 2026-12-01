@@ -34,6 +34,49 @@ class ChatkitEmbedTest < ActionDispatch::IntegrationTest
     @ai.gemini_client = @previous_gemini_client
   end
 
+  test "the setup notice renders from locale keys" do
+    openai_sample = %(config.openai_api_key = Rails.application.credentials.dig(:openai, :api_key) || ENV.fetch("OPENAI_API_KEY", nil))
+    domain_sample = %(config.chatkit_domain_key = ENV.fetch("CHATKIT_DOMAIN_KEY", nil))
+
+    I18n.with_locale(:fr) do
+      get agent_chat_path
+
+      assert_response :success
+      assert_includes response.body, "Configuration de ChatKit"
+      assert_includes response.body, "OpenAI API key — non défini"
+      assert_includes response.body, "Clé de domaine ChatKit — non défini"
+      assert_includes response.body, "<code>config.openai_api_key</code>"
+      assert_includes response.body, "<code>OPENAI_API_KEY</code>"
+      assert_includes response.body, "<code>openai.api_key</code>"
+      assert_includes response.body, "<code>config/initializers/recording_studio_ai.rb</code>"
+      assert_includes response.body, "<code>CHATKIT_DOMAIN_KEY</code>"
+      assert_includes response.body, "<code>config/initializers/recording_studio_agents.rb</code>"
+      assert_includes response.body, openai_sample
+      assert_includes response.body, domain_sample
+      assert_includes response.body, "https://platform.openai.com/settings/organization/security/domain-allowlist"
+      assert_includes response.body, "liste des domaines OpenAI autorisés"
+      refute_includes response.body, "ChatKit setup"
+      refute_includes response.body, "ChatKit domain key"
+      refute_includes response.body, "— not set"
+      refute_includes response.body, "— set"
+
+      @configuration.chatkit_domain_key = "domain_pk_test"
+      get agent_chat_path
+
+      assert_includes response.body, "OpenAI API key — non défini"
+      assert_includes response.body, "Clé de domaine ChatKit — défini"
+
+      @configuration.provider = "gemini"
+      @ai.gemini_api_key = "gem-test"
+      get agent_chat_path
+
+      assert_includes response.body, "Agent hébergé — indisponible"
+      assert_includes response.body, "cette page ne peut donc pas ouvrir de discussion"
+      refute_includes response.body, "Hosted agent"
+      refute_includes response.body, "OpenAI API key"
+    end
+  end
+
   test "an unconfigured page explains both keys and does not mount a chat" do
     get agent_chat_path
 

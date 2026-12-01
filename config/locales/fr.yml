@@ -4,6 +4,23 @@ fr:
       out_of_credits:
         message: "Vous n'avez plus de crédits d'IA, ce message n'a donc pas été envoyé."
         action: "Ajouter des crédits"
+    chatkit:
+      setup:
+        title: "Configuration de ChatKit"
+        subtitle: "Cette page utilise le composant web officiel ChatKit. Elle n'ouvre pas de discussion tant que le fournisseur ne peut pas en héberger une et que les clés ci-dessous ne sont pas définies."
+        hosted_agent_title: "Agent hébergé — indisponible"
+        hosted_agent_body: "Ce fournisseur n'a pas de modèle d'agent hébergé, cette page ne peut donc pas ouvrir de discussion avec lui. Choisissez un fournisseur qui prend en charge un agent hébergé."
+        status:
+          set: "défini"
+          not_set: "non défini"
+        credential_heading: "%{label} — %{status}"
+        provider_credential_body: "Définissez l'identifiant de ce fournisseur dans Recording Studio AI. La clé reste sur le serveur."
+        openai_api_key_html: "Recording Studio AI envoie les appels au modèle avec %{config_key}. Définissez la variable d'environnement %{env_key}, ou enregistrez la clé dans les identifiants Rails sous %{credentials_key} et assignez-la dans %{initializer} :"
+        openai_api_key_note: "La clé d'API reste sur le serveur. Le navigateur ne la reçoit jamais, et cette page n'utilise ni secret client ni Agent Builder."
+        generic_credential_html: "Cette discussion utilise %{label}. Assignez %{config_key} dans %{initializer}. La clé reste sur le serveur."
+        domain_key_heading: "Clé de domaine ChatKit — %{status}"
+        domain_allowlist: "liste des domaines OpenAI autorisés"
+        domain_key_html: "Enregistrez l'origine de ce site dans la %{allowlist_link}. L'origine autorisée est l'origine exacte dans la barre d'adresse du navigateur, y compris le schéma et le port. Placez la clé de domaine dans la variable d'environnement %{env_key} et assignez-la dans %{initializer} :"
     popups:
       show:
         document_title: "Discussion"
