@@ -2,7 +2,7 @@
 
 ## Current Requirements
 
-- Gem version `0.21.0`
+- Gem version `0.22.0`
 - Ruby 3.3 or newer
 - Rails 8.1 or newer
 - Recording Studio gemspec `~> 7.7`. This repository pins `~> 7.8` (tag `v7.8.0`). Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations. The dummy does not vendor those migrations. Fresh installs use Recording Studio `db/install_migrate`.
