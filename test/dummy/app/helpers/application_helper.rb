@@ -27,10 +27,10 @@ module ApplicationHelper
   end
 
   def dummy_page_nav(title:, subtitle: nil, back_url: nil, back_label: "Home")
-    # The default layout calls strip on these slots, which drops html safety.
-    # PageTitle then escapes the plain string. Store the raw text so that escape happens once.
-    content_for(:title, title.to_s.html_safe)
-    content_for(:subtitle, subtitle.to_s.html_safe) if subtitle.present?
+    # Core 7.17 keeps html_safe through the layout strip. Escape with
+    # ERB::Util.html_escape so HTML is escaped once and apostrophes stay &#39;.
+    content_for(:title, ERB::Util.html_escape(title.to_s))
+    content_for(:subtitle, ERB::Util.html_escape(subtitle.to_s)) if subtitle.present?
 
     flat_pack_page_nav(
       round: true,

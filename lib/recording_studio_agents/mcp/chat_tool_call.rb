@@ -18,7 +18,7 @@ module RecordingStudioAgents
         started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
         row = ChatToolAudit.current_reserved || start_audit(name, arguments, actor, turn_tools, call_id)
         result, status = guarded(name, arguments, turn_tools, actor, call_id)
-        ChatToolLog.record(name, result, started, turn_tools.grant, status == :limited)
+        ChatToolLog.record(name, result, started, turn_tools.grant, status == :limited, arguments)
         ChatToolAudit.finish!(row, status)
         result
       end
@@ -107,7 +107,7 @@ module RecordingStudioAgents
       end
 
       def api_key(grant)
-        grant.api_client&.api_key.presence || "public"
+        grant&.api_client&.api_key.presence || "public"
       end
     end
   end

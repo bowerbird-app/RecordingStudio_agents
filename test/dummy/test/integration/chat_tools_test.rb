@@ -53,6 +53,34 @@ class ChatToolsTest < ActiveSupport::TestCase
     assert log.failed
   end
 
+  test "a failed chat tool call redacts argument values echoed in the usage log" do
+    secret = "echo-secret-#{SecureRandom.hex(8)}"
+    result = { content: [{ type: "text", text: "tool failed for #{secret}" }], isError: true }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    RecordingStudioAgents::Mcp::ChatToolLog.record(
+      "show", result, started, nil, false, { "id" => secret }
+    )
+
+    log = RecordingStudioMcp::UsageLog.order(:created_at).last
+    assert log.failed
+    refute_includes log.error_message.to_s, secret
+    assert_includes log.error_message.to_s, "[filtered]"
+  end
+
+  test "a chat tool usage log records when there is no grant" do
+    result = { content: [{ type: "text", text: "not allowed" }], isError: true }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+    RecordingStudioAgents::Mcp::ChatToolLog.record("show", result, started, nil, false)
+
+    log = RecordingStudioMcp::UsageLog.order(:created_at).last
+    assert_equal "show", log.subject_name
+    assert log.failed
+    assert_equal "public", log.api_key
+    assert_nil log.api_client_id
+  end
+
   test "a write tool runs as the signed in user" do
     kit = record_kit("HELLO HOUSE")
 

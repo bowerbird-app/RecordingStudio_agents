@@ -71,7 +71,7 @@ Recording Studio 6 removed `RecordingStudio::UsesDefaultLayout`, `recording_stud
 
 Leave `config.layout` as `nil` to use `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. Assign `false` for no layout, a layout name, or `->(controller:) { ... }`. Anything else raises `ArgumentError` from `RecordingStudio::Layout.accept`.
 
-On a screen, set `content_for :title` and, when you have one, `content_for :subtitle`. The default layout renders one `FlatPack::PageTitle`. Do not also render that title in the view body. The layout calls `strip` on those slots, which drops HTML safety, so pass the raw text with `html_safe`. `PageTitle` then escapes it once. Back and close go through `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions go through `register_page_nav`. Custom HTML on the right goes through `recording_studio_page_nav_right`.
+On a screen, set `content_for :title` and, when you have one, `content_for :subtitle`. The default layout renders one `FlatPack::PageTitle`. Do not also render that title in the view body. The layout calls `strip` on those slots. Core 7.17 keeps HTML safety through that strip, so escape the text with `ERB::Util.html_escape` before storing it. That escapes HTML once and leaves an apostrophe as `&#39;`. Back and close go through `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions go through `register_page_nav`. Custom HTML on the right goes through `recording_studio_page_nav_right`.
 
 `FlatPack::Card` takes `background:`, `border:`, and `shadow:`. It rejects `style:`.
 

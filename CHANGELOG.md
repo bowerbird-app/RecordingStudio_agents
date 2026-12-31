@@ -14,7 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.ruby-version` and `test/dummy/.ruby-version` are `3.3.14`.
 - The dummy API initializer sets `config.root_type` to `"Workspace"`. API 1.26 requires that setting.
 - Dummy migrations add Attachable rights confirmation and slot, MCP usage error details and event delivery controls, Users profile description and phone, Orderable position, and Recording Studio 7.17 recording-root indexes.
-- `ChatToolLog` passes `api_key`, `error_class`, and `captured_message` to MCP 0.58 `UsageCall`. Dummy tests follow the new MCP authorization wording, User actor type, Users `Continue` button, and unescaped press kit subtitle.
+- `ChatToolLog` passes `api_key`, `error_class`, and `captured_message` to MCP 0.58 `UsageCall`. Dummy tests follow the new MCP authorization wording, User actor type, and Users `Continue` button.
+- `ChatToolLog` pre-scrubs `captured_message` with `RecordingStudioMcp::UsageScrub.message` and the call arguments, and records usage when there is no grant.
+- The dummy press kit page nav escapes the kit name and description with `ERB::Util.html_escape`.
 - Security: lockfile-only dependency updates (root: action_text-trix 2.1.19 → 2.1.21, crass 1.0.8 → 1.0.10, debug 1.11.1 → 1.13.3, nokogiri 1.19.7 → 1.20.0, puma 8.1.2 → 8.2.1, rack 3.2.8 → 3.2.9, rdoc 8.1.0 → 8.2.0, simplecov 1.3.2 → 1.3.3, websocket-driver 0.9.0 → 0.9.2; dummy: action_text-trix 2.1.19 → 2.1.21, bootsnap 1.26.0 → 1.27.1, crass 1.0.8 → 1.0.10, debug 1.11.1 → 1.13.3, jwt 3.3.0 → 3.6.0, kamal 2.12.0 → 2.13.0, nokogiri 1.19.7 → 1.20.0, omniauth 2.4.2 → 2.4.3, puma 8.1.2 → 8.2.1, rdoc 8.1.0 → 8.2.0, websocket-driver 0.9.0 → 0.9.2).
 
 ### Upgrade notes

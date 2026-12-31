@@ -76,7 +76,8 @@ class PressKitsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "HELLO HOUSE"
-    assert_includes response.body, "A renovator's shophouse in Richmond."
+    assert_includes response.body, "A renovator&#39;s shophouse in Richmond."
+    refute_includes response.body, "A renovator's shophouse in Richmond."
     refute_includes response.body, "&amp;#39;"
     assert_includes response.body, "page_recording_id=#{hello.id}"
     assert_includes response.body, "Write a short intro for HELLO HOUSE."
@@ -94,6 +95,20 @@ class PressKitsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "lg:[&_.flat-pack-carousel\\_\\_viewport]:max-h-[28rem]"
     assert_includes response.body, "lg:[&_.flat-pack-carousel\\_\\_viewport]:h-[28rem]"
     assert_includes response.body, "lg:[&_.flat-pack-carousel\\_\\_viewport]:!aspect-auto"
+  end
+
+  test "the show page escapes HTML in the kit name and description" do
+    kit = record_kit("<script>alert('xss')</script>", "<img src=x onerror=alert(1)>")
+
+    get press_kit_path(kit)
+
+    assert_response :success
+    refute_includes response.body, "<script>alert('xss')</script>"
+    refute_includes response.body, "<img src=x onerror=alert(1)>"
+    assert_includes response.body, "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;"
+    assert_includes response.body, "&lt;img src=x onerror=alert(1)&gt;"
+    refute_includes response.body, "&amp;lt;script&amp;gt;"
+    refute_includes response.body, "&amp;#39;"
   end
 
   test "a later description save on the same kit keeps sections" do
