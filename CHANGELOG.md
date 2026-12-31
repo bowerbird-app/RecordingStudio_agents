@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-31
+
+### Changed
+- Root and dummy Gemfiles pin Recording Studio `~> 7.17` (`v7.17.0`), FlatPack `~> 0.5` (`v0.5.42`), Recording Studio AI `~> 0.28` (`v0.28.0`), API `~> 1.34` (`v1.34.0`), Accessible `~> 0.71` (`v0.71.0`), Icons `~> 0.6` (`v0.6.0`), Logs `~> 0.10` (`v0.10.0`), Metrics `~> 0.12` (`v0.12.0`), Moveable `~> 6.2` (`v6.2.0`), and Trashable `~> 1.4` (`v1.4.0`).
+- Dummy-only pins: Admin `~> 2.35` (`v2.35.0`), Orderable `~> 0.13` (`v0.13.0`), Attachable `~> 0.49` (`v0.49.2`, `require: false`), Cache `~> 0.11` (`v0.11.0`), Root Switchable `~> 0.23` (`v0.23.0`), Users `~> 0.59` (`v0.59.0`), Oauth `~> 0.30` (`v0.30.0`), MCP `~> 0.58` (`v0.58.0`), and Site Settings `~> 0.7` (`v0.7.1`).
+- These pins are development and test dependencies. Gemspec runtime floors are unchanged, so a host that already satisfies those floors does not have to move.
+- `.ruby-version` and `test/dummy/.ruby-version` are `3.3.14`.
+- The dummy API initializer sets `config.root_type` to `"Workspace"`. API 1.26 requires that setting.
+- Dummy migrations add Attachable rights confirmation and slot, MCP usage error details and event delivery controls, Users profile description and phone, Orderable position, and Recording Studio 7.17 recording-root indexes.
+- `ChatToolLog` passes `api_key`, `error_class`, and `captured_message` to MCP 0.58 `UsageCall`. Dummy tests follow the new MCP authorization wording, User actor type, Users `Continue` button, and unescaped press kit subtitle.
+- Security: lockfile-only dependency updates (root: action_text-trix 2.1.19 → 2.1.21, crass 1.0.8 → 1.0.10, debug 1.11.1 → 1.13.3, nokogiri 1.19.7 → 1.20.0, puma 8.1.2 → 8.2.1, rack 3.2.8 → 3.2.9, rdoc 8.1.0 → 8.2.0, simplecov 1.3.2 → 1.3.3, websocket-driver 0.9.0 → 0.9.2; dummy: action_text-trix 2.1.19 → 2.1.21, bootsnap 1.26.0 → 1.27.1, crass 1.0.8 → 1.0.10, debug 1.11.1 → 1.13.3, jwt 3.3.0 → 3.6.0, kamal 2.12.0 → 2.13.0, nokogiri 1.19.7 → 1.20.0, omniauth 2.4.2 → 2.4.3, puma 8.1.2 → 8.2.1, rdoc 8.1.0 → 8.2.0, websocket-driver 0.9.0 → 0.9.2).
+
+### Upgrade notes
+- No migration in this gem. Dummy hosts that load API 1.26 or newer must set `config.root_type`. Hosts that load Admin 2.34 or newer need an Orderable pin.
+- [Compare v0.22.0...v0.23.0](https://github.com/bowerbird-app/RecordingStudio_agents/compare/v0.22.0...v0.23.0)
+
 ## [0.22.0] - 2026-12-01
 
 ### Changed

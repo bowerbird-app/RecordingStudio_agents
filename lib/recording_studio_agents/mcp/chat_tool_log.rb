@@ -12,7 +12,7 @@ module RecordingStudioAgents
         RecordingStudioMcp::UsageRecorder.record!(usage_call(name, result, started, grant, limited))
       end
 
-      def usage_call(name, result, started, grant, limited)
+      def usage_call(name, result, started, grant, limited) # rubocop:disable Metrics/MethodLength
         failed = limited || ChatToolCall.error_result?(result)
         RecordingStudioMcp::UsageCall.new(
           request_payload: { "method" => "tools/call", "params" => { "name" => name.to_s } },
@@ -20,7 +20,10 @@ module RecordingStudioAgents
           status: limited ? 429 : 200,
           duration_ms: elapsed_ms(started),
           rate_limited: limited,
-          api_client_id: grant&.api_client&.id
+          api_client_id: grant&.api_client&.id,
+          api_key: ChatToolCall.api_key(grant),
+          error_class: nil,
+          captured_message: failed ? ChatToolCall.result_text(result).presence : nil
         )
       end
 

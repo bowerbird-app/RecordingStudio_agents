@@ -273,7 +273,7 @@ class ChatToolsTest < ActiveSupport::TestCase
 
     assert @changed[:isError]
     assert_includes @changed.dig(:content, 0, :text).to_s, "Idempotency key already used with different parameters"
-    assert_equal "idempotency_key_reused", @changed.dig(:structuredContent, "code")
+    assert_nil @changed[:structuredContent]
     assert_equal 0, PressKit.where(name: "TWICE").count
 
     listed = invoke("list", { "type" => "PressKit" }, call_id: "c-list")

@@ -15,6 +15,7 @@ end
 RecordingStudioApi.singleton_class.prepend(RecordingStudioAgentsDummyUsersScope)
 
 RecordingStudioApi.configure do |config|
+  config.root_type = "Workspace"
   config.admin_root_recordable_type_names = ["Workspace"]
   config.openapi_title = "Recording Studio API"
   config.openapi_description = "Resource server for Recording Studio. MCP calls the same actions."
@@ -30,7 +31,11 @@ RecordingStudioApi.register_recordable_type_api(
   serializer: ->(press_kit, **) {
     { name: press_kit.name, description: press_kit.description, content: press_kit.content }
   },
-  output_keys: %i[name description content],
+  output_keys: {
+    name: { type: :string },
+    description: { type: :string },
+    content: { type: :string }
+  },
   writable_attributes: %i[name description content],
   operations: %i[index show create update]
 )

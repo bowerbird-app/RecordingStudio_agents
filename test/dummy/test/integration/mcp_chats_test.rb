@@ -175,7 +175,7 @@ class McpChatsTest < ActionDispatch::IntegrationTest
         input: "hello", idempotency_key: "edit-admin-#{SecureRandom.hex(4)}", instructions: "Be terse."
       })
 
-      assert_tool_error("not authorized")
+      assert_tool_error("You need admin access")
       assert_equal before, @calls.size
     end
   end
@@ -295,12 +295,12 @@ class McpChatsTest < ActionDispatch::IntegrationTest
     post_mcp("tools/call", name: "create_agent_chat", arguments: {
       input: "nope", idempotency_key: "view-only", title: "Nope"
     })
-    assert_tool_error("Resource was not found in this API scope")
+    assert_tool_error("You only have view access")
 
     post_mcp("tools/call", name: "append_agent_chat", arguments: {
       id: @alpha_chat.id, input: "nope", idempotency_key: "view-only-append"
     })
-    assert_tool_error("not found in this API scope")
+    assert_tool_error("You only have view access")
     assert_equal before, RecordingStudioAgents::Binding.count
     assert_equal 0, RecordingStudioAgents::Item.where(idempotency_key: "view-only-append").count
   end
@@ -371,12 +371,12 @@ class McpChatsTest < ActionDispatch::IntegrationTest
     before = RecordingStudioAgents::Binding.count
 
     post_mcp("tools/call", name: "list_agent_chats", arguments: { parent: page.id })
-    assert_tool_error("not authorized")
+    assert_tool_error("You need view access")
 
     post_mcp("tools/call", name: "create_agent_chat", arguments: {
       input: "nope", idempotency_key: "hidden-#{SecureRandom.hex(4)}", parent: page.id
     })
-    assert_tool_error("not authorized")
+    assert_tool_error("You need view access")
     assert_equal before, RecordingStudioAgents::Binding.count
     assert_equal @alpha.id, page.reload.root_recording_id
   end
@@ -498,8 +498,8 @@ class McpChatsTest < ActionDispatch::IntegrationTest
 
     assert_equal false, payload.dig("result", "isError"), response.body
     assert_equal "Approved brick hello.", kit.reload.recordable.description
-    assert_equal "RecordingStudioOauth::OauthAuthorization", event.actor_type
-    assert_equal @oauth_client, event.actor.oauth_client
+    assert_equal "User", event.actor_type
+    assert_equal @user, event.actor
     assert_equal @oauth_client, event.impersonator
     assert_equal "User", event.metadata["authorized_by_type"]
     assert_equal @user.id, event.metadata["authorized_by_id"]
@@ -528,8 +528,8 @@ class McpChatsTest < ActionDispatch::IntegrationTest
 
     assert_equal false, payload.dig("result", "isError"), response.body
     assert_equal "Server description.", kit.reload.recordable.description
-    assert_equal "RecordingStudioOauth::OauthAuthorization", event.actor_type
-    assert_equal @oauth_client, event.actor.oauth_client
+    assert_equal "User", event.actor_type
+    assert_equal @user, event.actor
     assert_equal @oauth_client, event.impersonator
     assert_equal "User", event.metadata["authorized_by_type"]
     assert_equal @user.id, event.metadata["authorized_by_id"]
@@ -617,7 +617,7 @@ class McpChatsTest < ActionDispatch::IntegrationTest
     message = refused.dig("result", "content", 0, "text").to_s
 
     assert_equal true, refused.dig("result", "isError")
-    assert_includes message, "Unknown tool update"
+    assert_includes message, "You only have view access"
 
     patch "/recording_studio_api/api/v1/press_kits/#{kit.id}",
       params: { description: "Nope" }.to_json,
@@ -628,7 +628,7 @@ class McpChatsTest < ActionDispatch::IntegrationTest
       }
 
     assert_response :forbidden
-    assert_includes response.body, "not authorized"
+    assert_includes response.body, "You only have view access"
     assert_equal "Richmond lane", kit.reload.recordable.description
   end
 
@@ -705,12 +705,12 @@ class McpChatsTest < ActionDispatch::IntegrationTest
     assert_tool_error("page was not found")
 
     post_mcp("tools/call", name: "list_agent_chats", arguments: { parent: hidden.id })
-    assert_tool_error("not authorized")
+    assert_tool_error("You need view access")
 
     post_mcp("tools/call", name: "create_agent_chat", arguments: {
       input: "nope", idempotency_key: "hidden-kit-#{SecureRandom.hex(4)}", parent: hidden.id
     })
-    assert_tool_error("not authorized")
+    assert_tool_error("You need view access")
 
     post_mcp("tools/call", name: "list_agent_chats", arguments: { parent: trashed.id })
     assert_tool_error("page was not found")

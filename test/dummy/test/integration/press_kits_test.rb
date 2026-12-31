@@ -76,7 +76,7 @@ class PressKitsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "HELLO HOUSE"
-    assert_includes response.body, "A renovator&#39;s shophouse in Richmond."
+    assert_includes response.body, "A renovator's shophouse in Richmond."
     refute_includes response.body, "&amp;#39;"
     assert_includes response.body, "page_recording_id=#{hello.id}"
     assert_includes response.body, "Write a short intro for HELLO HOUSE."
