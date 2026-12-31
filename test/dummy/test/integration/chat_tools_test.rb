@@ -54,26 +54,50 @@ class ChatToolsTest < ActiveSupport::TestCase
   end
 
   test "a failed chat tool call redacts argument values echoed in the usage log" do
-    secret = "echo-secret-#{SecureRandom.hex(8)}"
-    result = { content: [{ type: "text", text: "tool failed for #{secret}" }], isError: true }
+    plain = "plain-secret-#{SecureRandom.hex(4)}"
+    nested = "nested-secret-#{SecureRandom.hex(4)}"
+    array_value = "array-secret-#{SecureRandom.hex(4)}"
+    email = "leak-#{SecureRandom.hex(4)}@example.test"
+    token = "rsoauth_at_#{SecureRandom.hex(8)}"
+    arguments = {
+      "id" => plain,
+      "meta" => { "note" => nested },
+      "tags" => [array_value, { "contact" => email }],
+      "token" => token
+    }
+    echoed = [plain, nested, array_value, email, token]
+    result = { content: [{ type: "text", text: "tool failed for #{echoed.join(' ')}" }], isError: true }
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    captured = RecordingStudioAgents::Mcp::ChatToolLog.usage_call(
+      "show", result, started, nil, false, arguments
+    ).captured_message
+
+    echoed.each { |value| refute_includes captured.to_s, value }
+    assert_includes captured.to_s, "[filtered]"
 
     RecordingStudioAgents::Mcp::ChatToolLog.record(
-      "show", result, started, nil, false, { "id" => secret }
+      "show", result, started, nil, false, arguments
     )
 
     log = RecordingStudioMcp::UsageLog.order(:created_at).last
+    dumped = log.attributes.values.map(&:to_s).join(" ")
     assert log.failed
-    refute_includes log.error_message.to_s, secret
+    echoed.each { |value| refute_includes dumped, value }
     assert_includes log.error_message.to_s, "[filtered]"
   end
 
-  test "a chat tool usage log records when there is no grant" do
-    result = { content: [{ type: "text", text: "not allowed" }], isError: true }
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  test "a tool call with no grant is denied and logged as public" do
+    stranger = User.create!(email: "nogrant-#{SecureRandom.hex(4)}@example.com", password: "Password") { |user| user.skip_confirmation! }
+    kit = record_kit("HELLO HOUSE")
 
-    RecordingStudioAgents::Mcp::ChatToolLog.record("show", result, started, nil, false)
+    result = RecordingStudioAgents::Mcp::ChatTools.invoke(
+      "show", { "type" => "PressKit", "id" => kit.id },
+      actor: stranger, root: @root, call_id: "no-grant-call"
+    )
 
+    assert result[:isError]
+    assert_equal "not allowed", result.dig(:content, 0, :text)
+    refute_includes result.dig(:content, 0, :text).to_s, "HELLO HOUSE"
     log = RecordingStudioMcp::UsageLog.order(:created_at).last
     assert_equal "show", log.subject_name
     assert log.failed
@@ -301,7 +325,10 @@ class ChatToolsTest < ActiveSupport::TestCase
 
     assert @changed[:isError]
     assert_includes @changed.dig(:content, 0, :text).to_s, "Idempotency key already used with different parameters"
-    assert_nil @changed[:structuredContent]
+    # MCP 0.58 error_result returns content and isError only. The API code
+    # idempotency_key_reused is no longer copied onto structuredContent.
+    refute @changed.key?(:structuredContent)
+    assert_nil @changed.dig(:structuredContent, "code")
     assert_equal 0, PressKit.where(name: "TWICE").count
 
     listed = invoke("list", { "type" => "PressKit" }, call_id: "c-list")

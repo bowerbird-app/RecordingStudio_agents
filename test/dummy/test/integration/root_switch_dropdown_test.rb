@@ -12,7 +12,7 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Welcome back"
     assert_includes response.body, "you@company.com"
-    assert_includes response.body, "Continue"
+    assert_select "button[type='submit']", text: "Continue"
     assert_includes response.body, 'data-theme="rounded"'
     refute_includes response.body, "data-recording-studio-default-layout"
     refute_includes response.body, "mt-28"
