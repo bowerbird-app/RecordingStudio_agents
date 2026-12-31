@@ -52,10 +52,10 @@ The default layout draws one page title from the view. In the template:
 
 Leave the title out of the view body. A second `FlatPack::PageTitle` for that same heading would show a second `h1`.
 
-The default layout calls `strip` on the title and subtitle. That drops HTML safety, and `PageTitle` escapes the string again. Pass the raw text with `html_safe` so an apostrophe is escaped once:
+The default layout calls `strip` on the title and subtitle. Core 7.17 keeps HTML safety through that strip, so escape the text with `ERB::Util.html_escape` before storing it. That escapes HTML once and leaves an apostrophe as `&#39;`:
 
 ```erb
-<% content_for :subtitle, kit.description.to_s.html_safe %>
+<% content_for :subtitle, ERB::Util.html_escape(kit.description.to_s) %>
 ```
 
 `register_page_nav` takes `role: :primary`, `:secondary`, or `:destructive`. Put a workspace switcher or a form in `recording_studio_page_nav_right` when it is not a link.

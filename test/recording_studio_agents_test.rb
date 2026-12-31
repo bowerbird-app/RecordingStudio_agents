@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioAgentsTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.22.0", ::RecordingStudioAgents::VERSION
+    assert_equal "0.23.0", ::RecordingStudioAgents::VERSION
   end
 
   def test_engine_exists
@@ -26,20 +26,20 @@ class RecordingStudioAgentsTest < Minitest::Test
   def test_root_gemfile_pins_recording_studio_seven
     gemfile = File.read(File.expand_path("../Gemfile", __dir__))
 
-    assert_full_pin gemfile, "recording_studio", "~> 7.8", "RecordingStudio", "v7.8.0"
-    assert_full_pin gemfile, "recording_studio_ai", "~> 0.26", "RecordingStudio_AI", "v0.26.0"
+    assert_full_pin gemfile, "recording_studio", "~> 7.17", "RecordingStudio", "v7.17.0"
+    assert_full_pin gemfile, "recording_studio_ai", "~> 0.28", "RecordingStudio_AI", "v0.28.0"
     refute_includes gemfile, 'tag: "v7.0.0"'
     refute_includes gemfile, 'tag: "v0.24.0"'
-    assert_full_pin gemfile, "recording_studio_api", "~> 1.21", "RecordingStudio_api", "v1.21.2"
+    assert_full_pin gemfile, "recording_studio_api", "~> 1.34", "RecordingStudio_api", "v1.34.0"
     refute_includes gemfile, "79723ed015318b790069b7c6cccae7d11d52dcf1"
     refute_includes gemfile, "until 0.20.0 is tagged"
-    assert_full_pin gemfile, "recording_studio_logs", "~> 0.9", "RecordingStudio_logs", "v0.9.0"
-    assert_full_pin gemfile, "recording_studio_metrics", "~> 0.10", "RecordingStudio_metrics", "v0.10.0"
-    assert_full_pin gemfile, "flat_pack", "~> 0.2", "flatpack", "v0.2.0"
-    assert_full_pin gemfile, "recording_studio_accessible", "~> 0.58", "RecordingStudio_accessible", "v0.58.0"
-    assert_full_pin gemfile, "recording_studio_icons", "~> 0.5", "RecordingStudio_icons", "v0.5.0"
-    assert_full_pin gemfile, "recording_studio_moveable", "~> 6.1", "RecordingStudio_moveable", "v6.1.0"
-    assert_full_pin gemfile, "recording_studio_trashable", "~> 1.3", "RecordingStudio_trashable", "v1.3.0"
+    assert_full_pin gemfile, "recording_studio_logs", "~> 0.10", "RecordingStudio_logs", "v0.10.0"
+    assert_full_pin gemfile, "recording_studio_metrics", "~> 0.12", "RecordingStudio_metrics", "v0.12.0"
+    assert_full_pin gemfile, "flat_pack", "~> 0.5", "flatpack", "v0.5.42"
+    assert_full_pin gemfile, "recording_studio_accessible", "~> 0.71", "RecordingStudio_accessible", "v0.71.0"
+    assert_full_pin gemfile, "recording_studio_icons", "~> 0.6", "RecordingStudio_icons", "v0.6.0"
+    assert_full_pin gemfile, "recording_studio_moveable", "~> 6.2", "RecordingStudio_moveable", "v6.2.0"
+    assert_full_pin gemfile, "recording_studio_trashable", "~> 1.4", "RecordingStudio_trashable", "v1.4.0"
     refute_includes gemfile, "1fcbafe94f8eb118f0a22182f63f5110fcc97a56"
     refute_includes gemfile, "widen_recording_studio_requirement"
     refute_includes gemfile, 'branch: "main"'
@@ -77,46 +77,43 @@ class RecordingStudioAgentsTest < Minitest::Test
   def test_dummy_gemfile_pins_verified_4x_github_tags
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_full_pin gemfile, "recording_studio", "~> 7.8", "RecordingStudio", "v7.8.0"
+    assert_full_pin gemfile, "recording_studio", "~> 7.17", "RecordingStudio", "v7.17.0"
     refute_includes gemfile, 'tag: "v7.3.0"'
-    assert_full_pin gemfile, "flat_pack", "~> 0.2", "flatpack", "v0.2.0"
+    assert_full_pin gemfile, "flat_pack", "~> 0.5", "flatpack", "v0.5.42"
     assert_includes gemfile, 'gem "view_component", "~> 4.19"'
     assert_includes gemfile, 'gem "puma", "~> 8.1"'
     refute_includes gemfile, "widen_recording_studio_requirement"
     refute_includes gemfile, 'branch: "main"'
     refute_includes gemfile, 'tag: "v4.7.0"'
     refute_includes gemfile, 'tag: "v0.1.254"'
-    assert_full_pin gemfile, "recording_studio_ai", "~> 0.26", "RecordingStudio_AI", "v0.26.0"
+    assert_full_pin gemfile, "recording_studio_ai", "~> 0.28", "RecordingStudio_AI", "v0.28.0"
     refute_includes gemfile, 'tag: "v0.24.0"'
     refute_includes gemfile, "79723ed015318b790069b7c6cccae7d11d52dcf1"
     refute_includes gemfile, "until 0.20.0 is tagged"
-    assert_full_pin gemfile, "recording_studio_metrics", "~> 0.10", "RecordingStudio_metrics", "v0.10.0"
+    assert_full_pin gemfile, "recording_studio_metrics", "~> 0.12", "RecordingStudio_metrics", "v0.12.0"
     refute_includes gemfile, 'tag: "v4.5.0"'
-    assert_full_pin gemfile, "recording_studio_accessible", "~> 0.58", "RecordingStudio_accessible", "v0.58.0"
-    assert_full_pin gemfile, "recording_studio_trashable", "~> 1.3", "RecordingStudio_trashable", "v1.3.0",
+    assert_full_pin gemfile, "recording_studio_accessible", "~> 0.71", "RecordingStudio_accessible", "v0.71.0"
+    assert_full_pin gemfile, "recording_studio_trashable", "~> 1.4", "RecordingStudio_trashable", "v1.4.0",
                     "require: false"
     refute_includes gemfile, 'tag: "v4.6.0"'
     refute_includes gemfile, 'tag: "v0.10.0", require: false'
-    assert_full_pin gemfile, "recording_studio_root_switchable", "~> 0.17", "RecordingStudio_root_switchable",
-                    "v0.17.0"
-    assert_full_pin gemfile, "recording_studio_cache", "~> 0.8", "RecordingStudio_cache", "v0.8.0"
+    assert_full_pin gemfile, "recording_studio_root_switchable", "~> 0.23", "RecordingStudio_root_switchable",
+                    "v0.23.0"
+    assert_full_pin gemfile, "recording_studio_cache", "~> 0.11", "RecordingStudio_cache", "v0.11.0"
     refute_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.5.0"'
     refute_includes gemfile, 'github: "bowerbird-app/RecordingStudio_site_settings", tag: "v0.5.6"'
-    assert_full_pin gemfile, "recording_studio_logs", "~> 0.9", "RecordingStudio_logs", "v0.9.0"
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_Oauth", tag: "v0.25.1"'
-    mcp_pin = [
-      'gem "recording_studio_mcp", "~> 0.45.2",',
-      'github: "bowerbird-app/RecordingStudio_MCP", tag: "v0.45.2"'
-    ].join(" ")
-    assert_includes gemfile, mcp_pin
-    assert_full_pin gemfile, "recording_studio_moveable", "~> 6.1", "RecordingStudio_moveable", "v6.1.0"
-    assert_full_pin gemfile, "recording_studio_icons", "~> 0.5", "RecordingStudio_icons", "v0.5.0"
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_users", tag: "v0.37.0"'
-    assert_full_pin gemfile, "recording_studio_attachable", "~> 0.34", "RecordingStudio_attachable", "v0.34.0",
+    assert_full_pin gemfile, "recording_studio_logs", "~> 0.10", "RecordingStudio_logs", "v0.10.0"
+    assert_full_pin gemfile, "recording_studio_oauth", "~> 0.30", "RecordingStudio_Oauth", "v0.30.0"
+    assert_full_pin gemfile, "recording_studio_mcp", "~> 0.58", "RecordingStudio_MCP", "v0.58.0"
+    assert_full_pin gemfile, "recording_studio_moveable", "~> 6.2", "RecordingStudio_moveable", "v6.2.0"
+    assert_full_pin gemfile, "recording_studio_icons", "~> 0.6", "RecordingStudio_icons", "v0.6.0"
+    assert_full_pin gemfile, "recording_studio_user", "~> 0.59", "RecordingStudio_users", "v0.59.0"
+    assert_full_pin gemfile, "recording_studio_attachable", "~> 0.49", "RecordingStudio_attachable", "v0.49.2",
                     "require: false"
-    assert_full_pin gemfile, "recording_studio_api", "~> 1.21", "RecordingStudio_api", "v1.21.3"
-    assert_full_pin gemfile, "recording_studio_admin", "~> 2.20", "RecordingStudio_admin", "v2.20.0"
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_site_settings", tag: "v0.6.0"'
+    assert_full_pin gemfile, "recording_studio_api", "~> 1.34", "RecordingStudio_api", "v1.34.0"
+    assert_full_pin gemfile, "recording_studio_admin", "~> 2.35", "RecordingStudio_admin", "v2.35.0"
+    assert_full_pin gemfile, "recording_studio_orderable", "~> 0.13", "RecordingStudio_orderable", "v0.13.0"
+    assert_full_pin gemfile, "recording_studio_site_settings", "~> 0.7", "RecordingStudio_site_settings", "v0.7.1"
     refute_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v6.1.0"'
     importmap = File.read(File.expand_path("dummy/config/importmap.rb", __dir__))
     install_page = File.read(File.expand_path("dummy/install_page.html", __dir__))
@@ -295,37 +292,37 @@ class RecordingStudioAgentsTest < Minitest::Test
 
     assert_includes readme, "RecordingStudio"
     assert_includes readme, "Recording Studio gemspec `~> 7.7`"
-    assert_full_pin readme, "recording_studio", "~> 7.8", "RecordingStudio", "v7.8.0"
-    assert_full_pin readme, "flat_pack", "~> 0.2", "flatpack", "v0.2.0"
+    assert_full_pin readme, "recording_studio", "~> 7.17", "RecordingStudio", "v7.17.0"
+    assert_full_pin readme, "flat_pack", "~> 0.5", "flatpack", "v0.5.42"
     refute_includes readme, "1fcbafe94f8eb118f0a22182f63f5110fcc97a56"
     refute_includes readme, "dummy GitHub tag `v4.7.0`"
-    assert_full_pin readme, "recording_studio_ai", "~> 0.26", "RecordingStudio_AI", "v0.26.0"
-    assert_includes readme, "Accessible dummy GitHub tag `v0.58.0`"
+    assert_full_pin readme, "recording_studio_ai", "~> 0.28", "RecordingStudio_AI", "v0.28.0"
+    assert_includes readme, "Accessible dummy GitHub tag `v0.71.0`"
     refute_includes readme, "79723ed015318b790069b7c6cccae7d11d52dcf1"
     refute_includes readme, "until 0.20.0 is tagged"
-    assert_includes readme, "Metrics dummy GitHub tag `v0.10.0`"
+    assert_includes readme, "Metrics dummy GitHub tag `v0.12.0`"
     refute_includes readme, "dummy GitHub tag `v4.5.0`"
     refute_includes readme, "dummy GitHub tag `v0.1.254`"
-    assert_includes readme, "Oauth dummy GitHub tag `v0.25.1`"
-    assert_includes readme, "dummy GitHub tag `v0.45.2`"
-    assert_includes readme, "Recording Studio API dummy GitHub tag `v1.21.3`"
+    assert_includes readme, "Oauth dummy GitHub tag `v0.30.0`"
+    assert_includes readme, "dummy GitHub tag `v0.58.0`"
+    assert_includes readme, "Recording Studio API dummy GitHub tag `v1.34.0`"
     assert_includes readme, "RecordingStudioApi::RateLimit.check"
     assert_includes readme, "fail_closed: true"
     refute_includes readme, "increment script"
     assert_includes readme, "`pending`, `ok`, `error`, `refused`, `limited`, or `unknown`"
-    assert_includes readme, "Moveable dummy GitHub tag `v6.1.0`"
-    assert_includes readme, "Icons dummy GitHub tag `v0.5.0`"
-    assert_includes readme, "root GitHub tag `v0.2.0`"
-    assert_includes readme, "dummy GitHub tag `v0.2.0`"
-    assert_includes readme, "Logs dummy GitHub tag `v0.9.0`"
-    assert_includes readme, "Users dummy GitHub tag `v0.37.0`"
-    assert_includes readme, "Trashable dummy GitHub tag `v1.3.0`"
-    assert_includes readme, "Attachable dummy GitHub tag `v0.34.0`"
-    assert_includes readme, "Cache dummy GitHub tag `v0.8.0`"
-    assert_includes readme, "Site Settings dummy GitHub tag `v0.6.0`"
-    assert_includes readme, "Admin dummy GitHub tag `v2.20.0`"
+    assert_includes readme, "Moveable dummy GitHub tag `v6.2.0`"
+    assert_includes readme, "Icons dummy GitHub tag `v0.6.0`"
+    assert_includes readme, "root GitHub tag `v0.5.42`"
+    assert_includes readme, "dummy GitHub tag `v0.5.42`"
+    assert_includes readme, "Logs dummy GitHub tag `v0.10.0`"
+    assert_includes readme, "Users dummy GitHub tag `v0.59.0`"
+    assert_includes readme, "Trashable dummy GitHub tag `v1.4.0`"
+    assert_includes readme, "Attachable dummy GitHub tag `v0.49.2`"
+    assert_includes readme, "Cache dummy GitHub tag `v0.11.0`"
+    assert_includes readme, "Site Settings dummy GitHub tag `v0.7.1`"
+    assert_includes readme, "Admin dummy GitHub tag `v2.35.0`"
     refute_includes readme, "Cache dummy GitHub tag `v0.5.0`"
-    assert_includes readme, "Root Switchable dummy GitHub tag `v0.17.0`"
+    assert_includes readme, "Root Switchable dummy GitHub tag `v0.23.0`"
     refute_includes readme, "widen_recording_studio_requirement"
     refute_includes readme, "Site Settings dummy GitHub tag `v0.5.6`"
     refute_includes readme, "dummy GitHub tag `v4.4.0`"

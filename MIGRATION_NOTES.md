@@ -2,18 +2,18 @@
 
 ## Current Requirements
 
-- Gem version `0.22.0`
+- Gem version `0.23.0`
 - Ruby 3.3 or newer
 - Rails 8.1 or newer
-- Recording Studio gemspec `~> 7.7`. This repository pins `~> 7.8` (tag `v7.8.0`). Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations. The dummy does not vendor those migrations. Fresh installs use Recording Studio `db/install_migrate`.
-- Recording Studio AI gemspec `~> 0.25`. This repository pins `~> 0.26` (tag `v0.26.0`)
-- Metrics dummy tag `v0.10.0`
-- Logs dummy tag `v0.9.0` (GitHub-only)
-- Accessible dummy tag `v0.58.0`, Trashable dummy tag `v1.3.0` (`require: false`), and Root Switchable dummy tag `v0.17.0`
-- Cache dummy tag `v0.8.0`
-- FlatPack gemspec `>= 0.1.354`. The root and dummy Gemfiles pin `~> 0.2` (tag `v0.2.0`). Attachable `v0.34.0` requires FlatPack `>= 0.1.376`. Hosts moving to 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
+- Recording Studio gemspec `~> 7.7`. This repository pins `~> 7.17` (tag `v7.17.0`). Hosts MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations. The dummy does not vendor those migrations. Fresh installs use Recording Studio `db/install_migrate`.
+- Recording Studio AI gemspec `~> 0.25`. This repository pins `~> 0.28` (tag `v0.28.0`)
+- Metrics dummy tag `v0.12.0`
+- Logs dummy tag `v0.10.0` (GitHub-only)
+- Accessible dummy tag `v0.71.0`, Trashable dummy tag `v1.4.0` (`require: false`), and Root Switchable dummy tag `v0.23.0`
+- Cache dummy tag `v0.11.0`
+- FlatPack gemspec `>= 0.1.354`. The root and dummy Gemfiles pin `~> 0.5` (tag `v0.5.42`). Attachable `v0.49.2` requires FlatPack `>= 0.1.376`. Hosts moving to 0.2 remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
 - view_component `>= 4.14`, `< 5` (this repository locks `~> 4.19`)
-- Users dummy tag `v0.37.0`, Oauth dummy tag `v0.25.1`, MCP dummy tag `v0.45.2` (`~> 0.45.2`), API dummy tag `v1.21.3`, Moveable dummy tag `v6.1.0`, Icons dummy tag `v0.5.0`, Admin dummy tag `v2.20.0`, Site Settings dummy tag `v0.6.0`, Attachable dummy tag `v0.34.0` (`require: false`)
+- Users dummy tag `v0.59.0`, Oauth dummy tag `v0.30.0`, MCP dummy tag `v0.58.0` (`~> 0.58`), API dummy tag `v1.34.0`, Moveable dummy tag `v6.2.0`, Icons dummy tag `v0.6.0`, Admin dummy tag `v2.35.0`, Orderable dummy tag `v0.13.0`, Site Settings dummy tag `v0.7.1`, Attachable dummy tag `v0.49.2` (`require: false`)
 - Public RubyGems and GitHub access for dependency installation
 
 ## Named MCP tools
@@ -33,7 +33,7 @@ MCP tool text lives in `RecordingStudioAgents::McpCopy::Copy`. OpenAPI text for 
 
 Recording Studio MCP stays optional. This gem does not depend on it. When the host loads MCP 0.45 or newer, boot calls `RecordingStudioMcp.register_tool` with `endpoint:` for each name. Tools are opt-in, so a host that mounts MCP must add `RecordingStudioAgents::McpCopy.tool_names` to `register_server` `include_tools`. A server that leaves them out does not advertise the chat tools. `describe` is still present. Generic tree tools (`list`, `show`, `create`, `update`, `delete`, `capability_action`) are not in `tool_names`. Include those names yourself when the host still wants them, and call `register_type` for each recordable they should cover. MCP 0.45 advertises a generic tool only for a type registered that way.
 
-MCP `0.45.2` needs Recording Studio API `>= 1.21.3`. The dummy pins MCP `~> 0.45.2` (`v0.45.2`) and API `v1.21.3`.
+MCP `0.58.0` needs Recording Studio API `>= 1.21.3`. The dummy pins MCP `~> 0.58` (`v0.58.0`) and API `v1.34.0`. API 1.26 requires `config.root_type`.
 
 In-chat tools still use `RecordingStudioMcp::ToolSurface.for` and `RecordingStudioMcp::Dispatcher.call`. The six chat tools stay out of that list.
 
@@ -71,7 +71,7 @@ Recording Studio 6 removed `RecordingStudio::UsesDefaultLayout`, `recording_stud
 
 Leave `config.layout` as `nil` to use `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. Assign `false` for no layout, a layout name, or `->(controller:) { ... }`. Anything else raises `ArgumentError` from `RecordingStudio::Layout.accept`.
 
-On a screen, set `content_for :title` and, when you have one, `content_for :subtitle`. The default layout renders one `FlatPack::PageTitle`. Do not also render that title in the view body. The layout calls `strip` on those slots, which drops HTML safety, so pass the raw text with `html_safe`. `PageTitle` then escapes it once. Back and close go through `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions go through `register_page_nav`. Custom HTML on the right goes through `recording_studio_page_nav_right`.
+On a screen, set `content_for :title` and, when you have one, `content_for :subtitle`. The default layout renders one `FlatPack::PageTitle`. Do not also render that title in the view body. The layout calls `strip` on those slots. Core 7.17 keeps HTML safety through that strip, so escape the text with `ERB::Util.html_escape` before storing it. That escapes HTML once and leaves an apostrophe as `&#39;`. Back and close go through `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions go through `register_page_nav`. Custom HTML on the right goes through `recording_studio_page_nav_right`.
 
 `FlatPack::Card` takes `background:`, `border:`, and `shadow:`. It rejects `style:`.
 
